@@ -37,6 +37,13 @@ test_sizes :: () {
         assert(actual == expected, "Header size is %, expect %", actual, expected);
     }
 
+    { // Frame Header
+        actual   := size_of(ID3.Frame_Header);
+        expected := ID3.Frame_Header.SPEC_BYTE_SIZE;
+
+        assert(actual == expected, "Frame_Header size is %, expect %", actual, expected);
+    }
+
     { // Footer
         actual   := size_of(ID3.Footer);
         expected := ID3.Footer.SPEC_BYTE_SIZE;

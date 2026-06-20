@@ -1,7 +1,8 @@
 {
     "roots": [
-        "test.jai",
+        "module.jai",
     ],
+    "build_root": "test.jai",
     "intermediate_path": ".build",
     "auto_insert_parentheses": false,
     "use_symbols_from_local_modules": true
