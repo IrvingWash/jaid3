@@ -31,53 +31,56 @@ Frame :: struct {
     header: Frame_Header;
     body:   union kind: Frame_Id {
         .UNKNOWN,, unknown: void;
-        .UFID,,    ufid:    Unique_File_Identifier;
-        .APIC,,    apic:    Attached_Picture;
-        .TIT1,,    tit1:    Text_Information;
-        .TIT2,,    tit2:    Text_Information;
-        .TIT3,,    tit3:    Text_Information;
-        .TPE1,,    tpe1:    Text_Information;
-        .TPE2,,    tpe2:    Text_Information;
-        .TPE3,,    tpe3:    Text_Information;
-        .TPE4,,    tpe4:    Text_Information;
-        .TOPE,,    tope:    Text_Information;
-        .TEXT,,    text:    Text_Information;
-        .TOLY,,    toly:    Text_Information;
-        .TCOM,,    tcom:    Text_Information;
-        .TMCL,,    tmcl:    Text_Information;
-        .TIPL,,    tipl:    Text_Information;
-        .TENC,,    tenc:    Text_Information;
-        .TBPM,,    tbpm:    Text_Information;
-        .TLEN,,    tlen:    Text_Information;
-        .TKEY,,    tkey:    Text_Information;
-        .TLAN,,    tlan:    Text_Information;
-        .TCON,,    tcon:    Text_Information;
-        .TFLT,,    tflt:    Text_Information;
-        .TMED,,    tmed:    Text_Information;
-        .TCOP,,    tcop:    Text_Information;
-        .TPRO,,    tpro:    Text_Information;
-        .TPUB,,    tpub:    Text_Information;
-        .TOWN,,    town:    Text_Information;
-        .TRSN,,    trsn:    Text_Information;
-        .TRSO,,    trso:    Text_Information;
-        .TOFN,,    tofn:    Text_Information;
-        .TDLY,,    tdly:    Text_Information;
-        .TDEN,,    tden:    Text_Information;
-        .TDOR,,    tdor:    Text_Information;
-        .TDRL,,    tdrl:    Text_Information;
-        .TDTG,,    tdtg:    Text_Information;
-        .TSSE,,    tsse:    Text_Information;
-        .TSOA,,    tsoa:    Text_Information;
-        .TSOP,,    tsop:    Text_Information;
-        .TSOT,,    tsot:    Text_Information;
-        .TRCK,,    trck:    Text_Information;
-        .TPOS,,    tpos:    Text_Information;
-        .TSST,,    tsst:    Text_Information;
-        .TALB,,    talb:    Text_Information;
-        .TOAL,,    toal:    Text_Information;
-        .TYER,,    tyer:    Text_Information;
-        .TSRC,,    tsrc:    Text_Information;
-        .COMM,,    comm:    Comment;
+        .UFID,,    ufid:    Unique_File_Identifier; // Unique file identifier
+        .APIC,,    apic:    Attached_Picture;       // Attached Picture
+        .TIT1,,    tit1:    Text_Information;       // Content group description
+        .TIT2,,    tit2:    Text_Information;       // Title/Songname/Content description
+        .TIT3,,    tit3:    Text_Information;       // Subtitle/Description refinement
+        .TPE1,,    tpe1:    Text_Information;       // Lead artist/Lead performer/Soloist/Performing group
+        .TPE2,,    tpe2:    Text_Information;       // Band/Orchestra/Accompaniment
+        .TPE3,,    tpe3:    Text_Information;       // Conductor
+        .TPE4,,    tpe4:    Text_Information;       // Interpreted, remixed, or otherwise modified by
+        .TOPE,,    tope:    Text_Information;       // Original artist/performer
+        .TEXT,,    text:    Text_Information;       // Lyricist/Text writer
+        .TOLY,,    toly:    Text_Information;       // Original lyricist/text writer
+        .TCOM,,    tcom:    Text_Information;       // Composer
+        .TMCL,,    tmcl:    Text_Information;       // Musician credits list
+        .TIPL,,    tipl:    Text_Information;       // Involved people list
+        .TENC,,    tenc:    Text_Information;       // Encoded by
+        .TBPM,,    tbpm:    Text_Information;       // BPM
+        .TLEN,,    tlen:    Text_Information;       // Length
+        .TKEY,,    tkey:    Text_Information;       // Initial key
+        .TLAN,,    tlan:    Text_Information;       // Language
+        .TCON,,    tcon:    Text_Information;       // Content type
+        .TFLT,,    tflt:    Text_Information;       // File type
+        .TMED,,    tmed:    Text_Information;       // Media type
+        .TMOO,,    tmoo:    Text_Information;       // Mood
+        .TCOP,,    tcop:    Text_Information;       // Copyright message
+        .TPRO,,    tpro:    Text_Information;       // Produced notice
+        .TPUB,,    tpub:    Text_Information;       // Publisher
+        .TOWN,,    town:    Text_Information;       // File owner/licensee
+        .TRSN,,    trsn:    Text_Information;       // Internet radio station name
+        .TRSO,,    trso:    Text_Information;       // Internet radio station owner
+        .TOFN,,    tofn:    Text_Information;       // Original filename
+        .TDLY,,    tdly:    Text_Information;       // Playlist delay
+        .TDEN,,    tden:    Text_Information;       // Encoding time
+        .TDOR,,    tdor:    Text_Information;       // Original release time
+        .TDRC,,    tdrc:    Text_Information;       // Recording time
+        .TDRL,,    tdrl:    Text_Information;       // Release time
+        .TDTG,,    tdtg:    Text_Information;       // Tagging time
+        .TSSE,,    tsse:    Text_Information;       // Software/Hardware and settings used for encoding
+        .TSOA,,    tsoa:    Text_Information;       // Album sort order
+        .TSOP,,    tsop:    Text_Information;       // Performer sort order
+        .TSOT,,    tsot:    Text_Information;       // Title sort order
+        .TRCK,,    trck:    Text_Information;       // Track number/Position in set
+        .TPOS,,    tpos:    Text_Information;       // Part of a set
+        .TSST,,    tsst:    Text_Information;       // Set subtitle
+        .TALB,,    talb:    Text_Information;       // Album/movie/show title
+        .TOAL,,    toal:    Text_Information;       // Original album/movie/show title
+        .TYER,,    tyer:    Text_Information;       // Year
+        .TSRC,,    tsrc:    Text_Information;       // International Standard Recording Code
+        .TCMP,,    tcmp:    Text_Information;       // iTunes specific
+        .COMM,,    comm:    Comment;                // Comment
     };
 
     Unique_File_Identifier :: struct {
@@ -132,6 +135,7 @@ Frame :: struct {
         TCON;
         TFLT;
         TMED;
+        TMOO;
         TCOP;
         TPRO;
         TPUB;
@@ -142,6 +146,7 @@ Frame :: struct {
         TDLY;
         TDEN;
         TDOR;
+        TDRC;
         TDRL;
         TDTG;
         TSSE;
@@ -155,6 +160,7 @@ Frame :: struct {
         TOAL;
         TYER;
         TSRC;
+        TCMP;
         COMM;
     }
 
@@ -484,6 +490,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TMED];
                 frame.body.kind = .TMED;
                 frame.body.tmed = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TMOO];
+                frame.body.kind = .TMOO;
+                frame.body.tmoo = parse_text_information(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TCOP];
                 frame.body.kind = .TCOP;
                 frame.body.tcop = parse_text_information(offset_data, plain_size);
@@ -514,6 +523,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TDOR];
                 frame.body.kind = .TDOR;
                 frame.body.tdor = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TDRC];
+                frame.body.kind = .TDRC;
+                frame.body.tdrc = parse_text_information(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TDRL];
                 frame.body.kind = .TDRL;
                 frame.body.tdrl = parse_text_information(offset_data, plain_size);
@@ -553,6 +565,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TSRC];
                 frame.body.kind = .TSRC;
                 frame.body.tsrc = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TCMP];
+                frame.body.kind = .TCMP;
+                frame.body.tcmp = parse_text_information(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
