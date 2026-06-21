@@ -172,7 +172,7 @@ Picture_Type :: enum u8 #specified {
 get_id3_tag :: (path: string) -> error: string, Tag {
     data, ok := read_entire_file(path);
     if !ok {
-        return sprint("Failed to read file at %", path), .{};
+        return tprint("Failed to read file at %", path), .{};
     }
     defer free(data);
 
