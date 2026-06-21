@@ -195,11 +195,6 @@ Frame :: struct {
             AUDIO_FILE_ENDS                 :: 0xFE;
             ONE_MORE_BYTE_OF_EVENTS_FOLLOWS :: 0xFF;
         }
-
-        Time_Stamp_Format :: enum u8 #specified {
-            ABSOLUTE_TIME_MPEG_FRAMES  :: 0x01;
-            ABSOLUTE_TIME_MILLISECONDS :: 0x02;
-        }
     }
 
     Unsynchronized_Lyrics_Text_Transcription :: struct {
@@ -377,6 +372,11 @@ Picture_Type :: enum u8 #specified {
     ILLUSTRATION                       :: 0x12;
     BAND_ARTIST_LOGOTYPE               :: 0x13;
     PUBLISHER_STUDIO_LOGOTYPE          :: 0x14;
+}
+
+Time_Stamp_Format :: enum u8 #specified {
+    ABSOLUTE_TIME_MPEG_FRAMES  :: 0x01;
+    ABSOLUTE_TIME_MILLISECONDS :: 0x02;
 }
 
 read_id3_tag :: (path: string) -> error: string, Tag {
