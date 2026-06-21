@@ -31,6 +31,7 @@ Frame :: struct {
     header: Frame_Header;
     body:   union kind: Frame_Id {
         .UNKNOWN,, unknown: void;
+        .UFID,,    ufid:    Unique_File_Identifier;
         .APIC,,    apic:    Attached_Picture;
         .TIT2,,    tit2:    Text_Information;
         .TPE1,,    tpe1:    Text_Information;
@@ -41,6 +42,11 @@ Frame :: struct {
         .TSRC,,    tsrc:    Text_Information;
         .COMM,,    comm:    Comment;
     };
+
+    Unique_File_Identifier :: struct {
+        owner_identifier: string;
+        identifier:       [64]u8;
+    }
 
     Attached_Picture :: struct {
         text_encoding: Text_Encoding;
@@ -66,6 +72,7 @@ Frame :: struct {
 
     Frame_Id :: enum {
         UNKNOWN;
+        UFID;
         APIC;
         TIT2;
         TPE1;
@@ -264,6 +271,30 @@ synchsafe_to_plain :: (synchsafe: [4]u8) -> u32 {
 MAX_SUPPORTED_ID3_MAJOR_VERSION       :: 4;
 MIN_VERSION_WITH_SYNCHSAFE_FRAME_SIZE :: 4;
 
+parse_ufid :: (data: *u8, size: u32) -> Frame.Unique_File_Identifier {
+    ufid: Frame.Unique_File_Identifier;
+
+    locator: u32;
+
+    { // Owner Identifier
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, 1);
+
+        ufid.owner_identifier = alloc_string(null_terminator_position);
+        memcpy(ufid.owner_identifier.data, data, ufid.owner_identifier.count);
+
+        locator += cast(u32, ufid.owner_identifier.count);
+        locator += size_of(u8);
+    }
+
+    { // Identifier
+        memcpy(ufid.identifier.data, data + locator, size - locator);
+
+        locator += size - locator;
+    }
+
+    return ufid;
+}
+
 parse_footer :: (data: *u8) -> Footer {
     footer: Footer;
     memcpy(*footer, data, size_of(Footer));
@@ -310,6 +341,9 @@ parse_frames :: (
             else non_synchsafe_to_plain(frame.header.size);
 
         if u8_array_to_string(frame.header.id) == {
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.UFID];
+                frame.body.kind = .UFID;
+                frame.body.ufid = parse_ufid(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.APIC];
                 frame.body.kind = .APIC;
                 frame.body.apic = parse_apic(offset_data, plain_size);
@@ -338,7 +372,7 @@ parse_frames :: (
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
             case;
-                print("Unhandled frame id: %\n", u8_array_to_string(frame.header.id));
+                log("Unhandled frame id: %\n", u8_array_to_string(frame.header.id), flags = .WARNING);
         }
 
         array_add(*frames, frame);
