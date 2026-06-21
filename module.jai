@@ -90,6 +90,7 @@ Frame :: struct {
         .WPAY,,    wpay:    Url_Link;                      // Payment
         .WPUB,,    wpub:    Url_Link;                      // Publishers official webpage
         .WXXX,,    wxxx:    User_Defined_Url_Link;         // User defined URL link
+        .MCDI,,    mcdi:    Music_Cd_Identifier;           // Music CD identifier
         .COMM,,    comm:    Comment;                       // Comment
     };
 
@@ -125,6 +126,10 @@ Frame :: struct {
         text_encoding: Text_Encoding;
         description:   string;
         url:           string;
+    }
+
+    Music_Cd_Identifier :: struct {
+        cd_toc: [..]u8;
     }
 
     Comment :: struct {
@@ -197,6 +202,7 @@ Frame :: struct {
         WPAY;
         WPUB;
         WXXX;
+        MCDI;
         COMM;
     }
 
@@ -634,6 +640,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WXXX];
                 frame.body.kind = .WXXX;
                 frame.body.wxxx = parse_user_defined_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.MCDI];
+                frame.body.kind = .MCDI;
+                frame.body.mcdi = parse_music_cd_identifier(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
@@ -647,6 +656,15 @@ parse_frames :: (
     }
 
     return offset, frames;
+}
+
+parse_music_cd_identifier :: (data: *u8, size: u32) -> Frame.Music_Cd_Identifier {
+    mcdi: Frame.Music_Cd_Identifier;
+
+    array_resize(*mcdi.cd_toc, size);
+    memcpy(mcdi.cd_toc.data, data, size);
+
+    return mcdi;
 }
 
 parse_user_defined_url_link :: (data: *u8, size: u32) -> Frame.User_Defined_Url_Link {
