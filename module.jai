@@ -254,6 +254,14 @@ get_id3_tag :: (data: *u8) -> error: string, Tag {
     if padding.size > 0 {
         tag.padding = some(padding);
     }
+    data           += padding.size;
+    remaining_size -= padding.size;
+
+    // Footer ==================================================================
+    if tag.header.flags & .FOOTER_PRESENT {
+        tag.footer = some(parse_footer(data));
+        data      += size_of(Footer);
+    }
 
     return "", tag;
 }
@@ -278,6 +286,13 @@ synchsafe_to_plain :: (synchsafe: [4]u8) -> u32 {
 
 MAX_SUPPORTED_ID3_MAJOR_VERSION       :: 4;
 MIN_VERSION_WITH_SYNCHSAFE_FRAME_SIZE :: 4;
+
+parse_footer :: (data: *u8) -> Footer {
+    footer: Footer;
+    memcpy(*footer, data, size_of(Footer));
+
+    return footer;
+}
 
 parse_padding :: (data: *u8, remaining_size: u32) -> Padding {
     padding: Padding;
