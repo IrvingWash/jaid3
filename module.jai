@@ -721,10 +721,9 @@ parse_unsynchronized_lyrics_text_transcription :: (data: *u8, size: u32) -> Fram
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        uslt.content_descriptor = alloc_string(null_terminator_position);
-        memcpy(uslt.content_descriptor.data, data + locator, uslt.content_descriptor.count);
+        uslt.content_descriptor = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, uslt.content_descriptor.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -733,10 +732,9 @@ parse_unsynchronized_lyrics_text_transcription :: (data: *u8, size: u32) -> Fram
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        uslt.lyrics_text = alloc_string(null_terminator_position);
-        memcpy(uslt.lyrics_text.data, data + locator, uslt.lyrics_text.count);
+        uslt.lyrics_text = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, uslt.lyrics_text.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -795,10 +793,9 @@ parse_user_defined_url_link :: (data: *u8, size: u32) -> Frame.User_Defined_Url_
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        wxxx.description = alloc_string(null_terminator_position);
-        memcpy(wxxx.description.data, data + locator, wxxx.description.count);
+        wxxx.description = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, wxxx.description.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -856,10 +853,9 @@ parse_user_defined_text_information :: (data: *u8, size: u32) -> Frame.User_Defi
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        txxx.information = alloc_string(null_terminator_position);
-        memcpy(txxx.information.data, data + locator, txxx.information.count);
+        txxx.information = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, txxx.information.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -868,10 +864,9 @@ parse_user_defined_text_information :: (data: *u8, size: u32) -> Frame.User_Defi
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        txxx.value = alloc_string(null_terminator_position);
-        memcpy(txxx.value.data, data + locator, txxx.value.count);
+        txxx.value = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, txxx.value.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -904,10 +899,9 @@ parse_comment :: (data: *u8, size: u32) -> Frame.Comment {
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        comment.short_content_description = alloc_string(null_terminator_position);
-        memcpy(comment.short_content_description.data, data + locator, comment.short_content_description.count);
+        comment.short_content_description = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, comment.short_content_description.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -916,10 +910,9 @@ parse_comment :: (data: *u8, size: u32) -> Frame.Comment {
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        comment.the_actual_text = alloc_string(null_terminator_position);
-        memcpy(comment.the_actual_text.data, data + locator, comment.the_actual_text.count);
+        comment.the_actual_text = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, comment.the_actual_text.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -945,10 +938,9 @@ parse_text_information :: (data: *u8, size: u32) -> Frame.Text_Information {
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        text_information.information = alloc_string(null_terminator_position);
-        memcpy(text_information.information.data, data + locator, text_information.information.count);
+        text_information.information = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, text_information.information.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -990,10 +982,9 @@ parse_apic :: (data: *u8, size: u32) -> Frame.Attached_Picture {
 
         null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
 
-        apic.description = alloc_string(null_terminator_position);
-        memcpy(apic.description.data, data + locator, apic.description.count);
+        apic.description = decode_text(data + locator, null_terminator_position, char_size);
 
-        locator += cast(u32, apic.description.count);
+        locator += null_terminator_position;
         locator += char_size;
     }
 
@@ -1083,7 +1074,40 @@ get_bom_size :: (encoding: Text_Encoding) -> u8 {
     }
 }
 
+decode_text :: (data: *u8, count: u32, char_size: u8) -> string {
+    scratch_buf: [4] u8;
+    scratch: string;
+    scratch.data = scratch_buf.data;
+
+    char_count := count / char_size;
+    if char_count < 1 {
+        return "";
+    }
+
+    builder: String_Builder;
+
+    for 0..(char_count - 1) {
+        off := it * cast(u32, char_size);
+
+        codepoint: u32;
+        if char_size == 2 {
+            lo := (data + off)[0];
+            hi := (data + off)[1];
+            codepoint = cast(u32, lo) | (cast(u32, hi) << 8);
+        } else {
+            codepoint = cast(u32, (data + off)[0]);
+        }
+
+        character_utf32_to_utf8(codepoint, *scratch);
+
+        append(*builder, scratch);
+    }
+
+    return builder_to_string(*builder);
+}
+
 #import "Basic";
 #import "File";
 #import "Flat_Pool";
+#import "Unicode";
 #load "utils.jai";

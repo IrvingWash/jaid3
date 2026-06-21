@@ -30,8 +30,7 @@ test_void_of_course :: () {
     for frame: tag.frames {
         if frame.body.kind == {
             case .TIT2;
-                expected := utf8_to_utf16("Void of Course");
-                defer free(expected);
+                expected := "Void of Course";
                 actual   := frame.body.tit2.information;
                 assert(
                     actual == expected,
@@ -42,8 +41,7 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .TPE1;
-                expected := utf8_to_utf16("Orgone");
-                defer free(expected);
+                expected := "Orgone";
                 actual   := frame.body.tpe1.information;
                 assert(
                     actual == expected,
@@ -54,8 +52,7 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .TRCK;
-                expected := utf8_to_utf16("5");
-                defer free(expected);
+                expected := "5";
                 actual   := frame.body.trck.information;
                 assert(
                     actual == expected,
@@ -66,8 +63,7 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .TALB;
-                expected := utf8_to_utf16("The Joyless Parson");
-                defer free(expected);
+                expected := "The Joyless Parson";
                 actual   := frame.body.talb.information;
                 assert(
                     actual == expected,
@@ -78,8 +74,7 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .TYER;
-                expected := utf8_to_utf16("2014");
-                defer free(expected);
+                expected := "2014";
                 actual   := frame.body.tyer.information;
                 assert(
                     actual == expected,
@@ -90,8 +85,7 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .TPE2;
-                expected := utf8_to_utf16("Orgone");
-                defer free(expected);
+                expected := "Orgone";
                 actual   := frame.body.tpe2.information;
                 assert(
                     actual == expected,
@@ -102,10 +96,8 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .COMM;
-                expected_start := utf8_to_utf16("Visit");
-                defer free(expected_start);
-                expected_end   := utf8_to_utf16(".com");
-                defer free(expected_end);
+                expected_start := "Visit";
+                expected_end   := ".com";
                 actual         := frame.body.comm.the_actual_text;
                 assert(
                     starts_with(actual, expected_start),
@@ -122,10 +114,8 @@ test_void_of_course :: () {
 
                 remaining_frame_count -= 1;
             case .USLT;
-                expected_start := utf8_to_utf16("the brush");
-                defer free(expected_start);
-                expected_end   := utf8_to_utf16("the pains of growth.");
-                defer free(expected_end);
+                expected_start := "the brush";
+                expected_end   := "the pains of growth.";
                 actual         := frame.body.uslt.lyrics_text;
                 assert(
                     starts_with(actual, expected_start),
@@ -194,15 +184,4 @@ setup_formatting :: () {
     print_style.default_format_struct.draw_type_name = true;
     print_style.default_format_struct.use_long_form_if_more_than_this_many_members = 0;
     print_style.default_format_struct.use_newlines_if_long_form = true;
-}
-
-// This is stupid
-utf8_to_utf16 :: (utf8: string) -> string {
-    utf16: [..]u8;
-
-    for char: utf8 {
-        array_add(*utf16, char, "\0");
-    }
-
-    return cast(string, utf16);
 }
