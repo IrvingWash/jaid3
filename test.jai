@@ -12,15 +12,18 @@ ID3 :: #import,file "module.jai";
     log("Running tests...");
 
     test_sizes();
-    test_file();
+    test_file("/home/irving_wash/Music/Krallice/2009 - Dimensional Bleedthrough/05. Intraum.mp3");
+    test_file("/home/irving_wash/Music/Leprous/2012 - Bilateral/02. Forced Entry.mp3");
+    test_file("/home/irving_wash/Music/edhochuli/2015 - Dream Warriors/03. Chillin amongst the party.mp3");
+    test_file("/home/irving_wash/Music/Real World Records/2021 - Portico Quartet - Portico Quartet/02. Ruins.mp3");
 
     log("All tested");
 }
 
-test_file :: () {
-    log("Testing file...");
+test_file :: (path: string) {
+    log("Testing file %...", path);
 
-    error, tag := ID3.get_id3_tag("./test_assets/1-second-of-silence.mp3");
+    error, tag := ID3.get_id3_tag(path);
 
     assert(!error, error);
 

@@ -44,14 +44,16 @@ Tag :: struct {
 }
 
 Header :: struct {
-    identifier:    [3]u8;
+    identifier:    [IDENTIFIER_LENGTH]u8;
     version_major: u8;
     version_minor: u8;
     flags:         Header_Flags;
     size:          [4]u8; // Synchsafe size of the whole tag excluding Header and Footer
 
-    SPEC_BYTE_SIZE  :: 10;
-    SPEC_IDENTIFIER :: "ID3";
+    IDENTIFIER_LENGTH :: 3;
+    SPEC_BYTE_SIZE    :: 10;
+
+    SPEC_IDENTIFIER: [IDENTIFIER_LENGTH]u8 : u8.[#char "I", #char "D", #char "3"];
 }
 
 Extended_Header :: struct {
@@ -62,6 +64,55 @@ Extended_Header :: struct {
 
 Frame :: struct {
     header: Frame_Header;
+    body:   union kind: Frame_Id {
+        .UNKNOWN,, unknown: void;
+        .APIC,,    apic:    Attached_Picture;
+        .TIT2,,    tit2:    Text_Information;
+        .TPE1,,    tpe1:    Text_Information;
+        .TPE2,,    tpe2:    Text_Information;
+        .TRCK,,    trck:    Text_Information;
+        .TALB,,    talb:    Text_Information;
+        .TYER,,    tyer:    Text_Information;
+        .TSRC,,    tsrc:    Text_Information;
+        .COMM,,    comm:    Comment;
+    };
+
+    Attached_Picture :: struct {
+        text_encoding: Text_Encoding;
+        mime_type:     string;
+        picture_type:  Picture_Type;
+        description:   string;
+        picture_data:  [..]u8;
+    }
+
+    Text_Information :: struct {
+        text_encoding: Text_Encoding;
+        information:   string;
+    }
+
+    Comment :: struct {
+        text_encoding:             Text_Encoding;
+        language:                  string;
+        short_content_description: string;
+        the_actual_text:           string;
+
+        LANGUAGE_COUNT :: 3;
+    }
+
+    Frame_Id :: enum {
+        UNKNOWN;
+        APIC;
+        TIT2;
+        TPE1;
+        TPE2;
+        TRCK;
+        TALB;
+        TYER;
+        TSRC;
+        COMM;
+    }
+
+    FRAME_ID_NAMES :: #run enum_names(Frame_Id);
 }
 
 Frame_Header :: struct {
@@ -70,20 +121,21 @@ Frame_Header :: struct {
     status_flags: Frame_Status_Flags;
     format_flags: Frame_Format_Flags;
 
-
     SPEC_BYTE_SIZE :: 10;
 }
 
 Padding :: struct {}
 
 Footer :: struct {
-    identifier: [3]u8;
+    identifier: [IDENTIFIER_LENGTH]u8;
     version:    [2]u8;
     flags:      Header_Flags;
     size:       [4]u8; // Synchsafe size of the whole tag excluding Header and Footer
 
-    SPEC_BYTE_SIZE  :: 10;
-    SPEC_IDENTIFIER :: "3DI";
+    IDENTIFIER_LENGTH :: 3;
+    SPEC_BYTE_SIZE    :: 10;
+
+    SPEC_IDENTIFIER: [IDENTIFIER_LENGTH]u8 : u8.[#char "3", #char "D", #char "I"];
 }
 
 Header_Flags :: enum_flags u8 #specified {
@@ -119,6 +171,37 @@ Frame_Format_Flags :: enum_flags u8 #specified {
     UNUSED_7              :: 1 << 7;
 }
 
+Text_Encoding :: enum u8 #specified {
+    ISO_8859_1 :: 0x00; // Without BOM, NULL-terminated (u8)
+    UTF_16     :: 0x01; // With BOM,    NULL-terminated (u16)
+    UTF_16BE   :: 0x02; // Without BOM, NULL-terminated (u16)
+    UTF_8      :: 0x03; // Without BOM, NULL-terminated (u8)
+}
+
+Picture_Type :: enum u8 #specified {
+    OTHER                              :: 0x00;
+    PIXEL_FILE_ICON_32X32              :: 0x01;
+    OTHER_FILE_ICON                    :: 0x02;
+    COVER_FRONT                        :: 0x03;
+    COVER_BACK                         :: 0x04;
+    LEAFLET_PAGE                       :: 0x05;
+    MEDIA_EG_LABEL_SIDE_OF_CD          :: 0x06;
+    LEAD_ARTIST_LEAD_PERFORMER_SOLOIST :: 0x07;
+    ARTIST_PERFORMER                   :: 0x08;
+    CONDUCTOR                          :: 0x09;
+    BAND_ORCHESTRA                     :: 0x0A;
+    COMPOSER                           :: 0x0B;
+    LYRYCIST_TEXT_WRITER               :: 0x0C;
+    RECORDING_LOCATION                 :: 0x0D;
+    DURING_RECORDING                   :: 0x0E;
+    DURING_PERFORMANCE                 :: 0x0F;
+    MOVIE_VIDEO_SCREEN_CAPTURE         :: 0x10;
+    A_BRIGHT_COLOURED_FISH             :: 0x11;
+    ILLUSTRATION                       :: 0x12;
+    BAND_ARTIST_LOGOTYPE               :: 0x13;
+    PUBLISHER_STUDIO_LOGOTYPE          :: 0x14;
+}
+
 get_id3_tag :: (path: string) -> error: string, Tag {
     data, ok := read_entire_file(path);
     if !ok {
@@ -136,25 +219,33 @@ get_id3_tag :: (path: string) -> error: string, Tag {
 
 get_id3_tag :: (data: *u8) -> error: string, Tag {
     tag: Tag;
-    offset: u32;
 
     // Header ==================================================================
     error:, tag.header = parse_header(data);
     if error {
         return error, tag;
     }
-    offset += size_of(Header);
+    data += size_of(Header);
 
     remaining_size := synchsafe_to_plain(tag.header.size);
 
     // Extended Header =========================================================
     if tag.header.flags & .EXTENDED_HEADER {
-        tag.extended_header = some(parse_extended_header(data + offset));
+        tag.extended_header = some(parse_extended_header(data));
 
         extended_header_plain_size := synchsafe_to_plain(tag.extended_header.some.size);
-        offset         += extended_header_plain_size;
+        data           += extended_header_plain_size;
         remaining_size -= extended_header_plain_size;
     }
+
+    // Frames ==================================================================
+    parsed_frames_size:, tag.frames = parse_frames(
+        data,
+        remaining_size,
+        has_synchsafe_size = tag.header.version_major >= MIN_VERSION_WITH_SYNCHSAFE_FRAME_SIZE,
+    );
+    data           += parsed_frames_size;
+    remaining_size -= parsed_frames_size;
 
     return "", tag;
 }
@@ -177,11 +268,204 @@ synchsafe_to_plain :: (synchsafe: [4]u8) -> u32 {
 
 #scope_file
 
-MAX_SUPPORTED_ID3_MAJOR_VERSION :: 4;
+MAX_SUPPORTED_ID3_MAJOR_VERSION       :: 4;
+MIN_VERSION_WITH_SYNCHSAFE_FRAME_SIZE :: 4;
+
+parse_frames :: (
+    data:               *u8,
+    remaining_size:     u32,
+    has_synchsafe_size: bool,
+) -> offset: u32, [..]Frame {
+    frames: [..]Frame;
+
+    offset: u32;
+
+    while offset + size_of(Frame_Header) <= remaining_size {
+        offset_data := data + offset;
+
+        if offset_data.* == 0 {
+            break; // Padding encountered
+        }
+
+        frame: Frame;
+        memcpy(*frame.header, offset_data, size_of(Frame_Header));
+        offset_data += size_of(Frame_Header);
+
+        plain_size := ifx has_synchsafe_size
+            then synchsafe_to_plain(frame.header.size)
+            else non_synchsafe_to_plain(frame.header.size);
+
+        if u8_array_to_string(frame.header.id) == {
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.APIC];
+                frame.body.kind = .APIC;
+                frame.body.apic = parse_apic(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TIT2];
+                frame.body.kind = .TIT2;
+                frame.body.tit2 = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TPE1];
+                frame.body.kind = .TPE1;
+                frame.body.tpe1 = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TPE2];
+                frame.body.kind = .TPE2;
+                frame.body.tpe2 = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TRCK];
+                frame.body.kind = .TRCK;
+                frame.body.trck = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TALB];
+                frame.body.kind = .TALB;
+                frame.body.talb = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TYER];
+                frame.body.kind = .TYER;
+                frame.body.tyer = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TSRC];
+                frame.body.kind = .TSRC;
+                frame.body.tsrc = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
+                frame.body.kind = .COMM;
+                frame.body.comm = parse_comment(offset_data, plain_size);
+            case;
+                print("Unhandled frame id: %\n", u8_array_to_string(frame.header.id));
+        }
+
+        array_add(*frames, frame);
+
+        offset += size_of(Frame_Header) + plain_size;
+    }
+
+    return offset, frames;
+}
+
+parse_comment :: (data: *u8, size: u32) -> Frame.Comment {
+    comment: Frame.Comment;
+
+    locator: u32;
+
+    { // Text Encoding
+        comment.text_encoding = cast(Text_Encoding, data.*);
+
+        locator += size_of(Text_Encoding);
+    }
+
+    { // Language
+        comment.language = alloc_string(Frame.Comment.LANGUAGE_COUNT);
+        memcpy(comment.language.data, data + locator, comment.language.count);
+
+        locator += cast(u32, comment.language.count);
+    }
+
+    char_size := get_char_size(comment.text_encoding);
+    bom_size  := get_bom_size(comment.text_encoding);
+
+    { // Short Content Description
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        comment.short_content_description = alloc_string(null_terminator_position);
+        memcpy(comment.short_content_description.data, data + locator, comment.short_content_description.count);
+
+        locator += cast(u32, comment.short_content_description.count);
+        locator += char_size;
+    }
+
+    { // The Actual Text
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        comment.the_actual_text = alloc_string(null_terminator_position);
+        memcpy(comment.the_actual_text.data, data + locator, size - locator);
+
+        locator += cast(u32, comment.the_actual_text.count);
+        locator += char_size;
+    }
+
+    return comment;
+}
+
+parse_text_information :: (data: *u8, size: u32) -> Frame.Text_Information {
+    text_information: Frame.Text_Information;
+
+    locator: u32;
+
+    { // Text Encoding
+        text_information.text_encoding = cast(Text_Encoding, data.*);
+
+        locator += size_of(Text_Encoding);
+    }
+
+    char_size := get_char_size(text_information.text_encoding);
+    bom_size  := get_bom_size(text_information.text_encoding);
+
+    { // Information
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        text_information.information = alloc_string(null_terminator_position);
+        memcpy(text_information.information.data, data + locator, text_information.information.count);
+
+        locator += char_size;
+    }
+
+    return text_information;
+}
+
+parse_apic :: (data: *u8, size: u32) -> Frame.Attached_Picture {
+    apic: Frame.Attached_Picture;
+
+    locator: u32;
+
+    { // Text Encoding
+      apic.text_encoding = cast(Text_Encoding, data.*);
+
+      locator += size_of(Text_Encoding);
+    }
+
+    { // Mime Type
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, 1);
+
+        apic.mime_type = alloc_string(null_terminator_position);
+        memcpy(apic.mime_type.data, data + locator, apic.mime_type.count);
+
+        locator += cast(u32, apic.mime_type.count);
+        locator += size_of(u8);
+    }
+
+    { // Picture Type
+        apic.picture_type = cast(Picture_Type, (data + locator).*);
+
+        locator += size_of(Picture_Type);
+    }
+
+    char_size := get_char_size(apic.text_encoding);
+    bom_size  := get_bom_size(apic.text_encoding);
+
+    { // Description
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        apic.description = alloc_string(null_terminator_position);
+        memcpy(apic.description.data, data + locator, apic.description.count);
+
+        locator += cast(u32, apic.description.count);
+        locator += char_size;
+    }
+
+    { // Picture data
+        array_resize(*apic.picture_data, size - locator);
+
+        memcpy(apic.picture_data.data, data + locator, apic.picture_data.count);
+
+        locator += cast(u32, apic.picture_data.count);
+    }
+
+    return apic;
+}
 
 parse_extended_header :: (data: *u8) -> Extended_Header {
     extended_header: Extended_Header;
-
     memcpy(*extended_header, data, size_of(Extended_Header));
 
     return extended_header;
@@ -189,16 +473,10 @@ parse_extended_header :: (data: *u8) -> Extended_Header {
 
 parse_header :: (data: *u8) -> error: string, Header {
     header: Header;
-
     memcpy(*header, data, size_of(Header));
 
-    identifier := string.{
-        data  = header.identifier.data,
-        count = header.identifier.count,
-    };
-
-    if identifier != Header.SPEC_IDENTIFIER {
-        return "Unexpected identifier in header", header;
+    if !are_arrays_equal(header.identifier, Header.SPEC_IDENTIFIER) {
+        return "Unexpected header identifier", header;
     }
 
     if header.version_major > MAX_SUPPORTED_ID3_MAJOR_VERSION {
@@ -210,6 +488,55 @@ parse_header :: (data: *u8) -> error: string, Header {
     }
 
     return "", header;
+}
+
+find_null_terminator_position :: (data: *u8, size: u32, char_size: u8) -> u32 {
+    locator: u32;
+
+    while locator < size {
+        is_null_terminator: bool = true;
+
+        for 0..(char_size - 1) {
+            if data[locator + it] != 0x00 {
+                is_null_terminator = false;
+                break;
+            }
+        }
+
+        if is_null_terminator {
+            return locator;
+        }
+
+        locator += char_size;
+    }
+
+    return size;
+}
+
+get_char_size :: (encoding: Text_Encoding) -> u8 {
+    if #complete encoding == {
+        case .ISO_8859_1;
+            return size_of(u8);
+        case .UTF_16;
+            return size_of(u16);
+        case .UTF_16BE;
+            return size_of(u16);
+        case .UTF_8;
+            return size_of(u8);
+    }
+}
+
+get_bom_size :: (encoding: Text_Encoding) -> u8 {
+    if #complete encoding == {
+        case .ISO_8859_1;
+            return size_of(u8);
+        case .UTF_16;
+            return size_of(u16);
+        case .UTF_16BE;
+            return size_of(u8);
+        case .UTF_8;
+            return size_of(u8);
+    }
 }
 
 #import "Basic";
