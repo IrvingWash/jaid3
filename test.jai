@@ -24,10 +24,8 @@ test_file :: (path: string) {
     log("Testing file %...", path);
 
     error, tag := ID3.get_id3_tag(path);
-
     assert(!error, error);
-
-    print("%\n", tag);
+    defer ID3.destroy_id3_tag(tag);
 }
 
 test_sizes :: () {

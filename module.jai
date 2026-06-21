@@ -1,46 +1,11 @@
-// https://id3.org/id3v2.4.0-structure
-// https://id3.org/id3v2.4.0-frames
-
-/*
-""  - exact string
-$   - hex
-%   - binary
-$xx - byte with unknown content
-%x  - bit with unknown content
-*/
-
-/*
-If nothing else is said, strings, including numeric strings and URLs
-[URL], are represented as ISO-8859-1 [ISO-8859-1] characters in the
-range $20 - $FF. Such strings are represented in frame descriptions
-as <text string>, or <full text string> if newlines are allowed. If
-nothing else is said newline character is forbidden. In ISO-8859-1 a
-newline is represented, when allowed, with $0A only.
-
-Frames that allow different types of text encoding contains a text
-encoding description byte. Possible encodings:
-
- $00   ISO-8859-1 [ISO-8859-1]. Terminated with $00.
- $01   UTF-16 [UTF-16] encoded Unicode [UNICODE] with BOM. All
-       strings in the same frame SHALL have the same byteorder.
-       Terminated with $00 00.
- $02   UTF-16BE [UTF-16] encoded Unicode [UNICODE] without BOM.
-       Terminated with $00 00.
- $03   UTF-8 [UTF-8] encoded Unicode [UNICODE]. Terminated with $00.
-
-Strings dependent on encoding are represented in frame descriptions
-as <text string according to encoding>, or <full text string
-according to encoding> if newlines are allowed. Any empty strings of
-type $01 which are NULL-terminated may have the Unicode BOM followed
-by a Unicode NULL ($FF FE 00 00 or $FE FF 00 00).
-*/
-
 Tag :: struct {
     header:         Header;
     extended_header: Option(Extended_Header);
     frames:          [..]Frame;
     padding:         Option(Padding);
     footer:          Option(Footer);
+
+    allocator: Allocator;
 }
 
 Header :: struct {
@@ -220,7 +185,14 @@ get_id3_tag :: (path: string) -> error: string, Tag {
 }
 
 get_id3_tag :: (data: *u8) -> error: string, Tag {
-    tag: Tag;
+    tag: Tag = {
+        allocator = {
+            proc = flat_pool_allocator_proc,
+            data = New(Flat_Pool),
+        }
+    };
+
+    push_allocator(tag.allocator);
 
     // Header ==================================================================
     error:, tag.header = parse_header(data);
@@ -264,6 +236,11 @@ get_id3_tag :: (data: *u8) -> error: string, Tag {
     }
 
     return "", tag;
+}
+
+destroy_id3_tag :: (tag: Tag) {
+    fini(tag.allocator.data);
+    free(tag.allocator.data);
 }
 
 non_synchsafe_to_plain :: (non_synchsafe: [4]u8) -> u32 {
@@ -579,4 +556,5 @@ get_bom_size :: (encoding: Text_Encoding) -> u8 {
 
 #import "Basic";
 #import "File";
+#import "Flat_Pool";
 #load "utils.jai";
