@@ -13,6 +13,7 @@ ID3 :: #import,file "module.jai";
 
     test_sizes();
     test_file("/home/irving_wash/Music/Krallice/2009 - Dimensional Bleedthrough/05. Intraum.mp3");
+    test_file("/home/irving_wash/Music/Krallice/2008 - Krallice/05. Energy Chasms.mp3");
     test_file("/home/irving_wash/Music/Leprous/2012 - Bilateral/02. Forced Entry.mp3");
     test_file("/home/irving_wash/Music/edhochuli/2015 - Dream Warriors/03. Chillin amongst the party.mp3");
     test_file("/home/irving_wash/Music/Real World Records/2021 - Portico Quartet - Portico Quartet/02. Ruins.mp3");
@@ -26,6 +27,8 @@ test_file :: (path: string) {
     error, tag := ID3.read_id3_tag(path);
     assert(!error, error);
     defer ID3.destroy_id3_tag(tag);
+
+    print("%\n", tag);
 }
 
 test_sizes :: () {
