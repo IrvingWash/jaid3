@@ -1,5 +1,6 @@
 #import "Basic"()(MEMORY_DEBUGGER = true);
 #import "Compiler";
+#import "String";
 ID3 :: #import,file "module.jai";
 
 #run {
@@ -9,26 +10,143 @@ ID3 :: #import,file "module.jai";
 
     setup_formatting();
 
-    log("Running tests...");
+    log("Running tests...\n\n");
 
     test_sizes();
-    test_file("/home/irving_wash/Music/Krallice/2009 - Dimensional Bleedthrough/05. Intraum.mp3");
-    test_file("/home/irving_wash/Music/Krallice/2008 - Krallice/05. Energy Chasms.mp3");
-    test_file("/home/irving_wash/Music/Leprous/2012 - Bilateral/02. Forced Entry.mp3");
-    test_file("/home/irving_wash/Music/edhochuli/2015 - Dream Warriors/03. Chillin amongst the party.mp3");
-    test_file("/home/irving_wash/Music/Real World Records/2021 - Portico Quartet - Portico Quartet/02. Ruins.mp3");
+    test_void_of_course();
 
-    log("All tested");
+    log("\nAll tested");
 }
 
-test_file :: (path: string) {
-    log("Testing file %...", path);
+test_void_of_course :: () {
+    log("Testing Orgone - Void of Course...");
 
-    error, tag := ID3.read_id3_tag(path);
+    error, tag := ID3.read_tag("/home/irving_wash/Music/Orgone/2014 - The Joyless Parson/05. Void of Course.mp3");
     assert(!error, error);
-    defer ID3.destroy_id3_tag(tag);
+    defer ID3.destroy_tag(tag);
 
-    print("%\n", tag);
+    remaining_frame_count := 9;
+
+    for frame: tag.frames {
+        if frame.body.kind == {
+            case .TIT2;
+                expected := utf8_to_utf16("Void of Course");
+                defer free(expected);
+                actual   := frame.body.tit2.information;
+                assert(
+                    actual == expected,
+                    "Expected TIT2 to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .TPE1;
+                expected := utf8_to_utf16("Orgone");
+                defer free(expected);
+                actual   := frame.body.tpe1.information;
+                assert(
+                    actual == expected,
+                    "Expected TPE1 to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .TRCK;
+                expected := utf8_to_utf16("5");
+                defer free(expected);
+                actual   := frame.body.trck.information;
+                assert(
+                    actual == expected,
+                    "Expected TRCK to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .TALB;
+                expected := utf8_to_utf16("The Joyless Parson");
+                defer free(expected);
+                actual   := frame.body.talb.information;
+                assert(
+                    actual == expected,
+                    "Expected TALB to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .TYER;
+                expected := utf8_to_utf16("2014");
+                defer free(expected);
+                actual   := frame.body.tyer.information;
+                assert(
+                    actual == expected,
+                    "Expected TYER to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .TPE2;
+                expected := utf8_to_utf16("Orgone");
+                defer free(expected);
+                actual   := frame.body.tpe2.information;
+                assert(
+                    actual == expected,
+                    "Expected TPE2 to be %, but got %",
+                    expected,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .COMM;
+                expected_start := utf8_to_utf16("Visit");
+                defer free(expected_start);
+                expected_end   := utf8_to_utf16(".com");
+                defer free(expected_end);
+                actual         := frame.body.comm.the_actual_text;
+                assert(
+                    starts_with(actual, expected_start),
+                    "Expected COMM to start with '%', but it's '%'",
+                    expected_start,
+                    actual,
+                );
+                assert(
+                    ends_with(actual, expected_end),
+                    "Expected COMM to end with '%', but it's '%'",
+                    expected_end,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .USLT;
+                expected_start := utf8_to_utf16("the brush");
+                defer free(expected_start);
+                expected_end   := utf8_to_utf16("the pains of growth.");
+                defer free(expected_end);
+                actual         := frame.body.uslt.lyrics_text;
+                assert(
+                    starts_with(actual, expected_start),
+                    "Expected USLT to start with '%', but it's '%'",
+                    expected_start,
+                    actual,
+                );
+                assert(
+                    ends_with(actual, expected_end),
+                    "Expected USLT to end with '%', but it's '%'",
+                    expected_end,
+                    actual,
+                );
+
+                remaining_frame_count -= 1;
+            case .APIC;
+                remaining_frame_count -= 1;
+        }
+    }
+
+    assert(remaining_frame_count == 0, "Expected to test all 9 frames, but % remain", remaining_frame_count);
 }
 
 test_sizes :: () {
@@ -76,4 +194,15 @@ setup_formatting :: () {
     print_style.default_format_struct.draw_type_name = true;
     print_style.default_format_struct.use_long_form_if_more_than_this_many_members = 0;
     print_style.default_format_struct.use_newlines_if_long_form = true;
+}
+
+// This is stupid
+utf8_to_utf16 :: (utf8: string) -> string {
+    utf16: [..]u8;
+
+    for char: utf8 {
+        array_add(*utf16, char, "\0");
+    }
+
+    return cast(string, utf16);
 }

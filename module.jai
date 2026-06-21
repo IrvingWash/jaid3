@@ -379,14 +379,14 @@ Time_Stamp_Format :: enum u8 #specified {
     ABSOLUTE_TIME_MILLISECONDS :: 0x02;
 }
 
-read_id3_tag :: (path: string) -> error: string, Tag {
+read_tag :: (path: string) -> error: string, Tag {
     data, ok := read_entire_file(path);
     if !ok {
         return tprint("Failed to read file at %", path), .{};
     }
     defer free(data);
 
-    error, tag := read_id3_tag(data.data);
+    error, tag := read_tag(data.data);
     if error {
         return error, tag;
     }
@@ -394,7 +394,7 @@ read_id3_tag :: (path: string) -> error: string, Tag {
     return "", tag;
 }
 
-read_id3_tag :: (data: *u8) -> error: string, Tag {
+read_tag :: (data: *u8) -> error: string, Tag {
     tag: Tag = {
         allocator = {
             proc = flat_pool_allocator_proc,
@@ -448,7 +448,7 @@ read_id3_tag :: (data: *u8) -> error: string, Tag {
     return "", tag;
 }
 
-destroy_id3_tag :: (tag: Tag) {
+destroy_tag :: (tag: Tag) {
     fini(tag.allocator.data);
     free(tag.allocator.data);
 }
