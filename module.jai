@@ -31,56 +31,57 @@ Frame :: struct {
     header: Frame_Header;
     body:   union kind: Frame_Id {
         .UNKNOWN,, unknown: void;
-        .UFID,,    ufid:    Unique_File_Identifier; // Unique file identifier
-        .APIC,,    apic:    Attached_Picture;       // Attached Picture
-        .TIT1,,    tit1:    Text_Information;       // Content group description
-        .TIT2,,    tit2:    Text_Information;       // Title/Songname/Content description
-        .TIT3,,    tit3:    Text_Information;       // Subtitle/Description refinement
-        .TPE1,,    tpe1:    Text_Information;       // Lead artist/Lead performer/Soloist/Performing group
-        .TPE2,,    tpe2:    Text_Information;       // Band/Orchestra/Accompaniment
-        .TPE3,,    tpe3:    Text_Information;       // Conductor
-        .TPE4,,    tpe4:    Text_Information;       // Interpreted, remixed, or otherwise modified by
-        .TOPE,,    tope:    Text_Information;       // Original artist/performer
-        .TEXT,,    text:    Text_Information;       // Lyricist/Text writer
-        .TOLY,,    toly:    Text_Information;       // Original lyricist/text writer
-        .TCOM,,    tcom:    Text_Information;       // Composer
-        .TMCL,,    tmcl:    Text_Information;       // Musician credits list
-        .TIPL,,    tipl:    Text_Information;       // Involved people list
-        .TENC,,    tenc:    Text_Information;       // Encoded by
-        .TBPM,,    tbpm:    Text_Information;       // BPM
-        .TLEN,,    tlen:    Text_Information;       // Length
-        .TKEY,,    tkey:    Text_Information;       // Initial key
-        .TLAN,,    tlan:    Text_Information;       // Language
-        .TCON,,    tcon:    Text_Information;       // Content type
-        .TFLT,,    tflt:    Text_Information;       // File type
-        .TMED,,    tmed:    Text_Information;       // Media type
-        .TMOO,,    tmoo:    Text_Information;       // Mood
-        .TCOP,,    tcop:    Text_Information;       // Copyright message
-        .TPRO,,    tpro:    Text_Information;       // Produced notice
-        .TPUB,,    tpub:    Text_Information;       // Publisher
-        .TOWN,,    town:    Text_Information;       // File owner/licensee
-        .TRSN,,    trsn:    Text_Information;       // Internet radio station name
-        .TRSO,,    trso:    Text_Information;       // Internet radio station owner
-        .TOFN,,    tofn:    Text_Information;       // Original filename
-        .TDLY,,    tdly:    Text_Information;       // Playlist delay
-        .TDEN,,    tden:    Text_Information;       // Encoding time
-        .TDOR,,    tdor:    Text_Information;       // Original release time
-        .TDRC,,    tdrc:    Text_Information;       // Recording time
-        .TDRL,,    tdrl:    Text_Information;       // Release time
-        .TDTG,,    tdtg:    Text_Information;       // Tagging time
-        .TSSE,,    tsse:    Text_Information;       // Software/Hardware and settings used for encoding
-        .TSOA,,    tsoa:    Text_Information;       // Album sort order
-        .TSOP,,    tsop:    Text_Information;       // Performer sort order
-        .TSOT,,    tsot:    Text_Information;       // Title sort order
-        .TRCK,,    trck:    Text_Information;       // Track number/Position in set
-        .TPOS,,    tpos:    Text_Information;       // Part of a set
-        .TSST,,    tsst:    Text_Information;       // Set subtitle
-        .TALB,,    talb:    Text_Information;       // Album/movie/show title
-        .TOAL,,    toal:    Text_Information;       // Original album/movie/show title
-        .TYER,,    tyer:    Text_Information;       // Year
-        .TSRC,,    tsrc:    Text_Information;       // International Standard Recording Code
-        .TCMP,,    tcmp:    Text_Information;       // iTunes specific
-        .COMM,,    comm:    Comment;                // Comment
+        .UFID,,    ufid:    Unique_File_Identifier;        // Unique file identifier
+        .APIC,,    apic:    Attached_Picture;              // Attached Picture
+        .TIT1,,    tit1:    Text_Information;              // Content group description
+        .TIT2,,    tit2:    Text_Information;              // Title/Songname/Content description
+        .TIT3,,    tit3:    Text_Information;              // Subtitle/Description refinement
+        .TPE1,,    tpe1:    Text_Information;              // Lead artist/Lead performer/Soloist/Performing group
+        .TPE2,,    tpe2:    Text_Information;              // Band/Orchestra/Accompaniment
+        .TPE3,,    tpe3:    Text_Information;              // Conductor
+        .TPE4,,    tpe4:    Text_Information;              // Interpreted, remixed, or otherwise modified by
+        .TOPE,,    tope:    Text_Information;              // Original artist/performer
+        .TEXT,,    text:    Text_Information;              // Lyricist/Text writer
+        .TOLY,,    toly:    Text_Information;              // Original lyricist/text writer
+        .TCOM,,    tcom:    Text_Information;              // Composer
+        .TMCL,,    tmcl:    Text_Information;              // Musician credits list
+        .TIPL,,    tipl:    Text_Information;              // Involved people list
+        .TENC,,    tenc:    Text_Information;              // Encoded by
+        .TBPM,,    tbpm:    Text_Information;              // BPM
+        .TLEN,,    tlen:    Text_Information;              // Length
+        .TKEY,,    tkey:    Text_Information;              // Initial key
+        .TLAN,,    tlan:    Text_Information;              // Language
+        .TCON,,    tcon:    Text_Information;              // Content type
+        .TFLT,,    tflt:    Text_Information;              // File type
+        .TMED,,    tmed:    Text_Information;              // Media type
+        .TMOO,,    tmoo:    Text_Information;              // Mood
+        .TCOP,,    tcop:    Text_Information;              // Copyright message
+        .TPRO,,    tpro:    Text_Information;              // Produced notice
+        .TPUB,,    tpub:    Text_Information;              // Publisher
+        .TOWN,,    town:    Text_Information;              // File owner/licensee
+        .TRSN,,    trsn:    Text_Information;              // Internet radio station name
+        .TRSO,,    trso:    Text_Information;              // Internet radio station owner
+        .TOFN,,    tofn:    Text_Information;              // Original filename
+        .TDLY,,    tdly:    Text_Information;              // Playlist delay
+        .TDEN,,    tden:    Text_Information;              // Encoding time
+        .TDOR,,    tdor:    Text_Information;              // Original release time
+        .TDRC,,    tdrc:    Text_Information;              // Recording time
+        .TDRL,,    tdrl:    Text_Information;              // Release time
+        .TDTG,,    tdtg:    Text_Information;              // Tagging time
+        .TSSE,,    tsse:    Text_Information;              // Software/Hardware and settings used for encoding
+        .TSOA,,    tsoa:    Text_Information;              // Album sort order
+        .TSOP,,    tsop:    Text_Information;              // Performer sort order
+        .TSOT,,    tsot:    Text_Information;              // Title sort order
+        .TRCK,,    trck:    Text_Information;              // Track number/Position in set
+        .TPOS,,    tpos:    Text_Information;              // Part of a set
+        .TSST,,    tsst:    Text_Information;              // Set subtitle
+        .TALB,,    talb:    Text_Information;              // Album/movie/show title
+        .TOAL,,    toal:    Text_Information;              // Original album/movie/show title
+        .TYER,,    tyer:    Text_Information;              // Year
+        .TSRC,,    tsrc:    Text_Information;              // International Standard Recording Code
+        .TCMP,,    tcmp:    Text_Information;              // iTunes specific
+        .TXXX,,    txxx:    User_Defined_Text_Information; // User defined text information
+        .COMM,,    comm:    Comment;                       // Comment
     };
 
     Unique_File_Identifier :: struct {
@@ -99,6 +100,12 @@ Frame :: struct {
     Text_Information :: struct {
         text_encoding: Text_Encoding;
         information:   string;
+    }
+
+    User_Defined_Text_Information :: struct {
+        text_encoding: Text_Encoding;
+        information:   string;
+        value:         string;
     }
 
     Comment :: struct {
@@ -161,6 +168,7 @@ Frame :: struct {
         TYER;
         TSRC;
         TCMP;
+        TXXX;
         COMM;
     }
 
@@ -568,6 +576,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TCMP];
                 frame.body.kind = .TCMP;
                 frame.body.tcmp = parse_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TXXX];
+                frame.body.kind = .TXXX;
+                frame.body.txxx = parse_user_defined_text_information(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
@@ -581,6 +592,47 @@ parse_frames :: (
     }
 
     return offset, frames;
+}
+
+parse_user_defined_text_information :: (data: *u8, size: u32) -> Frame.User_Defined_Text_Information {
+    txxx: Frame.User_Defined_Text_Information;
+
+    locator: u32;
+
+    { // Text Encoding
+        txxx.text_encoding = cast(Text_Encoding, data.*);
+
+        locator += size_of(Text_Encoding);
+    }
+
+    char_size := get_char_size(txxx.text_encoding);
+    bom_size  := get_bom_size(txxx.text_encoding);
+
+    { // Information
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        txxx.information = alloc_string(null_terminator_position);
+        memcpy(txxx.information.data, data + locator, txxx.information.count);
+
+        locator += cast(u32, txxx.information.count);
+        locator += char_size;
+    }
+
+    { // Value
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        txxx.value = alloc_string(null_terminator_position);
+        memcpy(txxx.value.data, data + locator, txxx.value.count);
+
+        locator += cast(u32, txxx.value.count);
+        locator += char_size;
+    }
+
+    return txxx;
 }
 
 parse_comment :: (data: *u8, size: u32) -> Frame.Comment {
