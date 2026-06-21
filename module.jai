@@ -81,6 +81,15 @@ Frame :: struct {
         .TSRC,,    tsrc:    Text_Information;              // International Standard Recording Code
         .TCMP,,    tcmp:    Text_Information;              // iTunes specific
         .TXXX,,    txxx:    User_Defined_Text_Information; // User defined text information
+        .WCOM,,    wcom:    Url_Link;                      // Commercial information
+        .WCOP,,    wcop:    Url_Link;                      // Copyright/Legal information
+        .WOAF,,    woaf:    Url_Link;                      // Official audio file webpage
+        .WOAR,,    woar:    Url_Link;                      // Official artist/performer webpage
+        .WOAS,,    woas:    Url_Link;                      // Official audio source webpage
+        .WORS,,    wors:    Url_Link;                      // Official Internet radio station homepage
+        .WPAY,,    wpay:    Url_Link;                      // Payment
+        .WPUB,,    wpub:    Url_Link;                      // Publishers official webpage
+        .WXXX,,    wxxx:    User_Defined_Url_Link;         // User defined URL link
         .COMM,,    comm:    Comment;                       // Comment
     };
 
@@ -106,6 +115,16 @@ Frame :: struct {
         text_encoding: Text_Encoding;
         information:   string;
         value:         string;
+    }
+
+    Url_Link :: struct {
+        url: string;
+    }
+
+    User_Defined_Url_Link :: struct {
+        text_encoding: Text_Encoding;
+        description:   string;
+        url:           string;
     }
 
     Comment :: struct {
@@ -169,6 +188,15 @@ Frame :: struct {
         TSRC;
         TCMP;
         TXXX;
+        WCOM;
+        WCOP;
+        WOAF;
+        WOAR;
+        WOAS;
+        WORS;
+        WPAY;
+        WPUB;
+        WXXX;
         COMM;
     }
 
@@ -579,6 +607,33 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.TXXX];
                 frame.body.kind = .TXXX;
                 frame.body.txxx = parse_user_defined_text_information(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WCOM];
+                frame.body.kind = .WCOM;
+                frame.body.wcom = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WCOP];
+                frame.body.kind = .WCOP;
+                frame.body.wcop = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WOAF];
+                frame.body.kind = .WOAF;
+                frame.body.woaf = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WOAR];
+                frame.body.kind = .WOAR;
+                frame.body.woar = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WOAS];
+                frame.body.kind = .WOAS;
+                frame.body.woas = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WORS];
+                frame.body.kind = .WORS;
+                frame.body.wors = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WPAY];
+                frame.body.kind = .WPAY;
+                frame.body.wpay = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WPUB];
+                frame.body.kind = .WPUB;
+                frame.body.wpub = parse_url_link(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.WXXX];
+                frame.body.kind = .WXXX;
+                frame.body.wxxx = parse_user_defined_url_link(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
@@ -592,6 +647,67 @@ parse_frames :: (
     }
 
     return offset, frames;
+}
+
+parse_user_defined_url_link :: (data: *u8, size: u32) -> Frame.User_Defined_Url_Link {
+    wxxx: Frame.User_Defined_Url_Link;
+
+    locator: u32;
+
+    { // Text encoding
+        wxxx.text_encoding = cast(Text_Encoding, data.*);
+
+        locator += size_of(Text_Encoding);
+    }
+
+    char_size := get_char_size(wxxx.text_encoding);
+    bom_size  := get_bom_size(wxxx.text_encoding);
+
+    { // Description
+        locator += bom_size;
+
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, char_size);
+
+        wxxx.description = alloc_string(null_terminator_position);
+        memcpy(wxxx.description.data, data + locator, wxxx.description.count);
+
+        locator += cast(u32, wxxx.description.count);
+        locator += char_size;
+    }
+
+    { // URL
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, size_of(u8));
+
+        wxxx.url = alloc_string(null_terminator_position);
+        memcpy(wxxx.url.data, data, wxxx.url.count);
+
+        locator += cast(u32, wxxx.url.count);
+        if null_terminator_position < (size - locator) {
+            locator += size_of(u8);
+        }
+    }
+
+    return wxxx;
+}
+
+parse_url_link :: (data: *u8, size: u32) -> Frame.Url_Link {
+    url_link: Frame.Url_Link;
+
+    locator: u32;
+
+    { // URL
+        null_terminator_position := find_null_terminator_position(data + locator, size - locator, size_of(u8));
+
+        url_link.url = alloc_string(null_terminator_position);
+        memcpy(url_link.url.data, data, url_link.url.count);
+
+        locator += cast(u32, url_link.url.count);
+        if null_terminator_position < (size - locator) {
+            locator += size_of(u8);
+        }
+    }
+
+    return url_link;
 }
 
 parse_user_defined_text_information :: (data: *u8, size: u32) -> Frame.User_Defined_Text_Information {
