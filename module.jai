@@ -1,5 +1,5 @@
 Tag :: struct {
-    header:         Header;
+    header:          Header;
     extended_header: Option(Extended_Header);
     frames:          [..]Frame;
     padding:         Option(Padding);
