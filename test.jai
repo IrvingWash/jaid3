@@ -23,7 +23,7 @@ ID3 :: #import,file "module.jai";
 test_file :: (path: string) {
     log("Testing file %...", path);
 
-    error, tag := ID3.get_id3_tag(path);
+    error, tag := ID3.read_id3_tag(path);
     assert(!error, error);
     defer ID3.destroy_id3_tag(tag);
 }

@@ -169,14 +169,14 @@ Picture_Type :: enum u8 #specified {
     PUBLISHER_STUDIO_LOGOTYPE          :: 0x14;
 }
 
-get_id3_tag :: (path: string) -> error: string, Tag {
+read_id3_tag :: (path: string) -> error: string, Tag {
     data, ok := read_entire_file(path);
     if !ok {
         return tprint("Failed to read file at %", path), .{};
     }
     defer free(data);
 
-    error, tag := get_id3_tag(data.data);
+    error, tag := read_id3_tag(data.data);
     if error {
         return error, tag;
     }
@@ -184,7 +184,7 @@ get_id3_tag :: (path: string) -> error: string, Tag {
     return "", tag;
 }
 
-get_id3_tag :: (data: *u8) -> error: string, Tag {
+read_id3_tag :: (data: *u8) -> error: string, Tag {
     tag: Tag = {
         allocator = {
             proc = flat_pool_allocator_proc,

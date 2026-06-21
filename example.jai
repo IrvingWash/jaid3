@@ -6,9 +6,9 @@ main :: () {
 
     setup_formatting();
 
-    error, tag := ID3.get_id3_tag("./test_assets/1-second-of-silence.mp3");
+    error, tag := ID3.read_id3_tag("./test_assets/1-second-of-silence.mp3");
     assert(!error, error);
-    // defer ID3.destroy_id3_tag(tag);
+    defer ID3.destroy_id3_tag(tag);
 
     print("%\n", tag);
 }
