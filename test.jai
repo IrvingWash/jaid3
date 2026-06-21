@@ -45,6 +45,20 @@ test_sizes :: () {
         assert(actual == expected, "Frame_Header size is %, expect %", actual, expected);
     }
 
+    { // Event Timing Codes Header
+        actual := size_of(ID3.Frame.Event_Timing_Codes.Event_Timing_Codes_Header);
+        expected := ID3.Frame.Event_Timing_Codes.Event_Timing_Codes_Header.SPEC_BYTE_SIZE;
+
+        assert(actual == expected, "Event_Timing_Codes_Header size is wrong");
+    }
+
+    { // Event Timing Codes Event
+        actual := size_of(ID3.Frame.Event_Timing_Codes.Event);
+        expected := ID3.Frame.Event_Timing_Codes.Event.SPEC_BYTE_SIZE;
+
+        assert(actual == expected, "Event_Timing_Codes.Event size is wrong");
+    }
+
     { // Footer
         actual   := size_of(ID3.Footer);
         expected := ID3.Footer.SPEC_BYTE_SIZE;

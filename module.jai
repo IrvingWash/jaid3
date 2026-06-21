@@ -91,6 +91,7 @@ Frame :: struct {
         .WPUB,,    wpub:    Url_Link;                      // Publishers official webpage
         .WXXX,,    wxxx:    User_Defined_Url_Link;         // User defined URL link
         .MCDI,,    mcdi:    Music_Cd_Identifier;           // Music CD identifier
+        .ETCO,,    etco:    Event_Timing_Codes;            // Event timing codes
         .COMM,,    comm:    Comment;                       // Comment
     };
 
@@ -130,6 +131,74 @@ Frame :: struct {
 
     Music_Cd_Identifier :: struct {
         cd_toc: [..]u8;
+    }
+
+    Event_Timing_Codes :: struct {
+        header: Event_Timing_Codes_Header;
+        events: [..]Event;
+
+        Event_Timing_Codes_Header :: struct {
+            time_stamp_format: Time_Stamp_Format;
+
+            SPEC_BYTE_SIZE :: 1;
+        }
+
+        Event :: struct {
+            type_of_event: Event_Type;
+            time_stamp:    [4]u8;
+
+            SPEC_BYTE_SIZE :: 5;
+        }
+
+        Event_Type :: enum u8 #specified {
+            PADDING                         :: 0x00;
+            END_OF_INITIAL_SILENCE          :: 0x01;
+            INTRO_START                     :: 0x02;
+            MAIN_PART_START                 :: 0x03;
+            OUTRO_START                     :: 0x04;
+            OUTRO_END                       :: 0x05;
+            VERSE_START                     :: 0x06;
+            REFRAIN_START                   :: 0x07;
+            INTERLUDE_START                 :: 0x08;
+            THEME_START                     :: 0x09;
+            VARIATION_START                 :: 0x0A;
+            KEY_CHANGE                      :: 0x0B;
+            TIME_CHANGE                     :: 0x0C;
+            MOMENTARY_UNWANTED_NOISE        :: 0x0D;
+            SUSTAINED_NOISE                 :: 0x0E;
+            SUSTAINED_NOISE_END             :: 0x0F;
+            INTRO_END                       :: 0x10;
+            MAIN_PART_END                   :: 0x11;
+            VERSE_END                       :: 0x12;
+            REFRAIN_END                     :: 0x13;
+            THEME_END                       :: 0x14;
+            PROFANITY                       :: 0x15;
+            PROFANITY_END                   :: 0x16;
+            NOT_PREDEFINED_0                :: 0xE0;
+            NOT_PREDEFINED_1                :: 0xE1;
+            NOT_PREDEFINED_2                :: 0xE2;
+            NOT_PREDEFINED_3                :: 0xE3;
+            NOT_PREDEFINED_4                :: 0xE4;
+            NOT_PREDEFINED_5                :: 0xE5;
+            NOT_PREDEFINED_6                :: 0xE6;
+            NOT_PREDEFINED_7                :: 0xE7;
+            NOT_PREDEFINED_8                :: 0xE8;
+            NOT_PREDEFINED_9                :: 0xE9;
+            NOT_PREDEFINED_10               :: 0xEA;
+            NOT_PREDEFINED_11               :: 0xEB;
+            NOT_PREDEFINED_12               :: 0xEC;
+            NOT_PREDEFINED_13               :: 0xED;
+            NOT_PREDEFINED_14               :: 0xEE;
+            NOT_PREDEFINED_15               :: 0xEF;
+            AUDIO_END_START_OF_SILENCE      :: 0xFD;
+            AUDIO_FILE_ENDS                 :: 0xFE;
+            ONE_MORE_BYTE_OF_EVENTS_FOLLOWS :: 0xFF;
+        }
+
+        Time_Stamp_Format :: enum u8 #specified {
+            ABSOLUTE_TIME_MPEG_FRAMES  :: 0x01;
+            ABSOLUTE_TIME_MILLISECONDS :: 0x02;
+        }
     }
 
     Comment :: struct {
@@ -203,6 +272,7 @@ Frame :: struct {
         WPUB;
         WXXX;
         MCDI;
+        ETCO;
         COMM;
     }
 
@@ -643,6 +713,9 @@ parse_frames :: (
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.MCDI];
                 frame.body.kind = .MCDI;
                 frame.body.mcdi = parse_music_cd_identifier(offset_data, plain_size);
+            case Frame.FRAME_ID_NAMES[Frame.Frame_Id.ETCO];
+                frame.body.kind = .ETCO;
+                frame.body.etco = parse_event_timing_codes(offset_data, plain_size);
             case Frame.FRAME_ID_NAMES[Frame.Frame_Id.COMM];
                 frame.body.kind = .COMM;
                 frame.body.comm = parse_comment(offset_data, plain_size);
@@ -656,6 +729,30 @@ parse_frames :: (
     }
 
     return offset, frames;
+}
+
+parse_event_timing_codes :: (data: *u8, size: u32) -> Frame.Event_Timing_Codes {
+    etco: Frame.Event_Timing_Codes;
+
+    locator: u32;
+
+    { // Header
+        memcpy(*etco.header, data, size_of(Frame.Event_Timing_Codes.Event_Timing_Codes_Header));
+        locator += size_of(Frame.Event_Timing_Codes.Event_Timing_Codes_Header);
+    }
+
+    // Events
+    while locator + size_of(Frame.Event_Timing_Codes.Event) < size {
+        event: Frame.Event_Timing_Codes.Event;
+
+        memcpy(*event, data + locator, size_of(Frame.Event_Timing_Codes.Event));
+
+        locator += size_of(Frame.Event_Timing_Codes.Event);
+
+        array_add(*etco.events, event);
+    }
+
+    return etco;
 }
 
 parse_music_cd_identifier :: (data: *u8, size: u32) -> Frame.Music_Cd_Identifier {
